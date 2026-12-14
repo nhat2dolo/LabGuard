@@ -123,6 +123,7 @@ public sealed class MainForm : Form
         var logHeader = new Label
         {
             Text = "NHẬT KÝ SỰ KIỆN SOCKET, GIÁM SÁT THƯ MỤC & CẢNH BÁO (System.Threading.Channels)",
+            UseMnemonic = false,
             Dock = DockStyle.Top,
             Height = 24,
             Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
@@ -149,36 +150,38 @@ public sealed class MainForm : Form
         };
 
         _lblScreenCaption.Text = "XEM MÀN HÌNH & ĐIỀU KHIỂN MÁY TRẠM";
+        _lblScreenCaption.UseMnemonic = false;
         _lblScreenCaption.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         _lblScreenCaption.ForeColor = Color.FromArgb(88, 166, 255);
         _lblScreenCaption.AutoSize = true;
-        _lblScreenCaption.Location = new Point(14, 10);
+        _lblScreenCaption.Location = new Point(14, 8);
 
-        _screenBox.Location = new Point(14, 34);
-        _screenBox.Size = new Size(384, 216);
+        _screenBox.Location = new Point(14, 30);
+        _screenBox.Size = new Size(384, 198);
         _screenBox.BackColor = Color.FromArgb(10, 12, 16);
         _screenBox.BorderStyle = BorderStyle.FixedSingle;
         _screenBox.SizeMode = PictureBoxSizeMode.Zoom;
 
-        var btnCapture = CreateActionButton("Chụp màn hình máy chọn (TCP 0x0A)", Color.FromArgb(31, 111, 235), new Point(14, 258), 384, 32);
+        var btnCapture = CreateActionButton("Chụp màn hình máy chọn (TCP 0x0A)", Color.FromArgb(31, 111, 235), new Point(14, 236), 384, 31);
         btnCapture.Click += async (_, _) => await SendToSelectedAsync("CAPTURE_SCREEN", "", "Yêu cầu chụp màn hình trực tiếp");
 
         var lblKill = new Label
         {
             Text = "Tiến trình cần dừng (KILL_PROC):",
+            UseMnemonic = false,
             ForeColor = Color.FromArgb(201, 209, 217),
             AutoSize = true,
-            Location = new Point(14, 298)
+            Location = new Point(14, 274)
         };
 
         _killTargetBox.Text = "notepad.exe";
-        _killTargetBox.Location = new Point(14, 319);
+        _killTargetBox.Location = new Point(14, 294);
         _killTargetBox.Size = new Size(216, 26);
         _killTargetBox.BackColor = Color.FromArgb(13, 17, 23);
         _killTargetBox.ForeColor = Color.White;
         _killTargetBox.BorderStyle = BorderStyle.FixedSingle;
 
-        var btnKillProc = CreateActionButton("Dừng tiến trình", Color.FromArgb(218, 54, 51), new Point(238, 317), 160, 29);
+        var btnKillProc = CreateActionButton("Dừng tiến trình", Color.FromArgb(218, 54, 51), new Point(238, 292), 160, 29);
         btnKillProc.Click += async (_, _) =>
         {
             string target = _killTargetBox.Text.Trim();
@@ -190,25 +193,26 @@ public sealed class MainForm : Form
             await SendToSelectedAsync("KILL_PROC", target, $"Dừng tiến trình {target}");
         };
 
-        var btnLock = CreateActionButton("Khóa màn hình máy chọn (LOCK_SCREEN)", Color.FromArgb(158, 106, 3), new Point(14, 354), 384, 32);
+        var btnLock = CreateActionButton("Khóa màn hình máy chọn (LOCK_SCREEN)", Color.FromArgb(158, 106, 3), new Point(14, 328), 384, 31);
         btnLock.Click += async (_, _) => await SendToSelectedAsync("LOCK_SCREEN", "", "Khóa màn hình theo lệnh giảng viên");
 
         var lblMsg = new Label
         {
             Text = "Nội dung thông báo gửi máy trạm (POPUP_MSG):",
+            UseMnemonic = false,
             ForeColor = Color.FromArgb(201, 209, 217),
             AutoSize = true,
-            Location = new Point(14, 394)
+            Location = new Point(14, 366)
         };
 
         _popupMsgBox.Text = "Cảnh báo: Không mở phần mềm ngoài phạm vi bài thi!";
-        _popupMsgBox.Location = new Point(14, 415);
+        _popupMsgBox.Location = new Point(14, 386);
         _popupMsgBox.Size = new Size(384, 26);
         _popupMsgBox.BackColor = Color.FromArgb(13, 17, 23);
         _popupMsgBox.ForeColor = Color.White;
         _popupMsgBox.BorderStyle = BorderStyle.FixedSingle;
 
-        var btnMsgSelected = CreateActionButton("Gửi máy chọn", Color.FromArgb(110, 64, 201), new Point(14, 447), 186, 31);
+        var btnMsgSelected = CreateActionButton("Gửi máy chọn", Color.FromArgb(110, 64, 201), new Point(14, 418), 186, 30);
         btnMsgSelected.Click += async (_, _) =>
         {
             string msg = _popupMsgBox.Text.Trim();
@@ -218,7 +222,7 @@ public sealed class MainForm : Form
             }
         };
 
-        var btnMsgAll = CreateActionButton("Phát toàn phòng", Color.FromArgb(137, 87, 229), new Point(212, 447), 186, 31);
+        var btnMsgAll = CreateActionButton("Phát toàn phòng", Color.FromArgb(137, 87, 229), new Point(212, 418), 186, 30);
         btnMsgAll.Click += async (_, _) =>
         {
             string msg = _popupMsgBox.Text.Trim();
@@ -229,7 +233,7 @@ public sealed class MainForm : Form
             }
         };
 
-        var btnSendFile = CreateActionButton("Phát tệp đề bài (64 KB Chunks + SHA-256)", Color.FromArgb(35, 134, 54), new Point(14, 486), 384, 33);
+        var btnSendFile = CreateActionButton("Phát tệp đề bài (64 KB Chunks + SHA-256)", Color.FromArgb(35, 134, 54), new Point(14, 456), 384, 32);
         btnSendFile.Click += async (_, _) =>
         {
             using var ofd = new OpenFileDialog
@@ -273,22 +277,30 @@ public sealed class MainForm : Form
 
         _grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(33, 38, 45);
         _grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-        _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
-        _grid.ColumnHeadersHeight = 32;
+        _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.0F, FontStyle.Bold);
+        _grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+        _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+        _grid.ColumnHeadersHeight = 36;
         _grid.DefaultCellStyle.BackColor = Color.FromArgb(22, 27, 34);
         _grid.DefaultCellStyle.ForeColor = Color.FromArgb(230, 236, 245);
         _grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(31, 111, 235);
 
-        _grid.Columns.Add("AgentId", "Mã máy");
-        _grid.Columns.Add("Hostname", "Tên máy");
-        _grid.Columns.Add("OS", "Hệ điều hành");
-        _grid.Columns.Add("CPU", "CPU %");
-        _grid.Columns.Add("RAM", "RAM %");
-        _grid.Columns.Add("Disk", "Ổ đĩa %");
-        _grid.Columns.Add("Seq", "UDP Seq");
-        _grid.Columns.Add("Loss", "Mất gói");
-        _grid.Columns.Add("Alerts", "Cảnh báo");
-        _grid.Columns.Add("Status", "Trạng thái");
+        void AddCol(string name, string header, float weight)
+        {
+            int idx = _grid.Columns.Add(name, header);
+            _grid.Columns[idx].FillWeight = weight;
+        }
+
+        AddCol("AgentId", "Mã máy", 112);
+        AddCol("Hostname", "Tên máy", 132);
+        AddCol("OS", "Hệ điều hành", 125);
+        AddCol("CPU", "CPU %", 72);
+        AddCol("RAM", "RAM %", 74);
+        AddCol("Disk", "Ổ đĩa %", 82);
+        AddCol("Seq", "UDP Seq", 84);
+        AddCol("Loss", "Mất gói", 82);
+        AddCol("Alerts", "Cảnh báo", 86);
+        AddCol("Status", "Trạng thái", 92);
 
         centerPanel.Controls.Add(_grid);
 
