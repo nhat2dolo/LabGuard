@@ -4,7 +4,7 @@
 - **Dự án:** `LabGuardian` — Hệ thống Giám sát, Quản lý Máy tính Phòng Tin học & Truyền Tệp tin Bảo mật qua **Hybrid TCP/UDP Socket** giữa **.NET 9 (C# WinForms + Core Engine)** và **Python 3.14 Agent** (thuần thư viện chuẩn, 0 thư viện ngoài).
 - **Học phần:** Lập Trình Mạng (`0101101965` — ThS. Trần Vũ Đại — HUIT) — **Nhóm 7** (Ngô Thanh Nhân, Nguyễn Cao Long Thiên, Nguyễn Xuân Minh Nhật, Phan Minh Nhật).
 - **GitHub Remote:** `https://github.com/nhat2dolo/LabGuard.git`
-- **Báo cáo Đồ án hiện hành:** [Nhom7-Chuong1+Chuong2.docx](file:///C:/Users/NC/Projects/LabGuardian/Nhom7-Chuong1+Chuong2.docx) *(đã xong Bìa, 3 TOC, Mở đầu, Chương 1 & Chương 2; còn Chương 3, Kết luận & Tài liệu tham khảo)*.
+- **Báo cáo Đồ án hiện hành:** [Nhom7-BCCK.docx](file:///C:/Users/NC/Projects/LabGuardian/Nhom7-BCCK.docx) *(đã hoàn thiện toàn bộ Bìa, 3 TOC, Mở đầu, Chương 1–3, Kết luận & Tài liệu tham khảo — `56` trang PDF; bản dự phòng cũ: [Nhom7-Chuong1+Chuong2.docx](file:///C:/Users/NC/Projects/LabGuardian/Nhom7-Chuong1+Chuong2.docx))*.
 
 ## 2. Cấu trúc Thư mục & Điểm Neo Ngữ Cảnh
 - `src/LabGuardian.Core/`: Thư viện lõi `.NET 9` (Binary Wire Protocol 5-byte framing, UDP Telemetry & Packet Loss Tracker, HMAC-SHA256 Auth, Dual-Socket Server Engine).

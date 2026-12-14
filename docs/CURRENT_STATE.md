@@ -3,7 +3,7 @@
 > **Last Verified:** 2026-12-14  
 > **Repository:** `C:\Users\NC\Projects\LabGuardian`  
 > **GitHub Remote:** `https://github.com/nhat2dolo/LabGuard.git`  
-> **Active Report (Nhóm 7):** `Nhom7-BCCK.docx` *(đang biên soạn Chương 3 từ bản nền [Nhom7-Chuong1+Chuong2.docx](file:///C:/Users/NC/Projects/LabGuardian/Nhom7-Chuong1+Chuong2.docx))*  
+> **Active Report (Nhóm 7):** [Nhom7-BCCK.docx](file:///C:/Users/NC/Projects/LabGuardian/Nhom7-BCCK.docx) *(hoàn thiện trọn bộ Bìa, 3 TOC, Mở đầu, Chương 1–3, Kết luận & Tài liệu tham khảo — `56` trang PDF; giữ nguyên bản dự phòng [Nhom7-Chuong1+Chuong2.docx](file:///C:/Users/NC/Projects/LabGuardian/Nhom7-Chuong1+Chuong2.docx))*  
 > **Verification Baseline:** `dotnet build LabGuardian.sln` (`0 Warning, 0 Error`) | Python `unittest`: **`10/10 PASS`** (`0.139s`) | `.NET 9` E2E: **`6/6 suites PASS`**.
 
 ---
