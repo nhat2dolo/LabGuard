@@ -103,6 +103,7 @@ public sealed class EndpointState
     public double PacketLossPercent { get; set; }
     public int AlertCount { get; set; }
     public DateTime LastSeenUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? LastHeartbeatUtc { get; set; }
     public bool IsOnline { get; set; } = true;
     public byte[]? LastScreenBytes { get; set; }
 }

@@ -13,3 +13,16 @@
      - Mọi UDP Socket khởi tạo trong `.NET 9` trên hệ điều hành Windows bắt buộc gọi `IOControl((IOControlCode)(-1744830452), new byte[] { 0, 0, 0, 0 }, null)` để ngăn gói `ICMP Port Unreachable` làm sập vòng lặp nhận gói tin của Server.
   3. **Chống tràn bộ nhớ (`OOM Guard`) ở tầng đọc khung nhị phân (`WireFrameCodec`):**
      - Giới hạn kích thước `Payload Length` tối đa của 1 khung TCP là `4 MB` (`4,194,304 bytes`). Nếu nhận được header khai báo độ dài lớn hơn ngưỡng này (do gói tin rác hoặc tấn công DoS), Server lập tức ngắt kết nối mà không cấp phát mảng `byte[]`.
+
+---
+
+## ADR-002: Thu Thập Thông Số OS Thật, Chụp Màn Hình & Thực Thi Lệnh Bằng Python 3.14 Thuần Thư Viện Chuẩn
+- **Ngày:** 2026-12-14
+- **Trạng thái:** Approved & Implemented
+- **Bối cảnh:** Kế hoạch Tuần 3–4 (Bảng 1.12) yêu cầu thay toàn bộ thông số giả lập (`random.uniform`, ảnh PNG mẫu `zlib`, lệnh sandbox) bằng dữ liệu và thao tác hệ điều hành thật; đồng thời Bảng 1.10 (Chương 1) và Mục 2.5.2 (Chương 2) đã cam kết máy trạm Python 3.14 chạy **không phụ thuộc thư viện ngoài**.
+- **Quyết định:**
+  1. Tạo mô đun độc lập `agent-python/os_monitor.py` dùng **100% thư viện chuẩn Python 3.14**:
+     - Trên Windows: gọi trực tiếp Win32 API qua `ctypes` (`GetSystemTimes`, `GlobalMemoryStatusEx`, `CreateToolhelp32Snapshot`, GDI `StretchBlt`/`GetDIBits` thu nhỏ ảnh về tối đa `720×405` rồi nén PNG bằng `zlib`, `OpenProcess`/`TerminateProcess`, `LockWorkStation`, `MessageBoxW` trên daemon thread) + `shutil.disk_usage`.
+     - Trên Linux: đọc `/proc/stat`, `/proc/meminfo`, `/proc/<pid>/comm`, `shutil.disk_usage("/")` và `os.kill`.
+  2. Tách rõ **chế độ chạy thật mặc định** với cờ **`--sandbox`** (dùng cho kiểm thử tự động `.NET 9` E2E) và thiết lập danh sách **`PROTECTED_PROCESSES`** ngăn chặn việc vô tình dừng tiến trình hệ điều hành trọng yếu hoặc tự dừng tiến trình Agent.
+  3. Kích hoạt đầy đủ `PacketType.Heartbeat (0x03)` và khám phá máy chủ LAN qua UDP Broadcast `LABGUARDIAN_DISCOVER` (`--server-ip auto`), vá 2 lỗi `SafeShortHash` và rò rỉ GDI+ `Image.FromStream`.

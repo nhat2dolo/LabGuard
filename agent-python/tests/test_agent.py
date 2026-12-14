@@ -1,4 +1,5 @@
 import base64
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,16 @@ from agent_core import (
     PacketType,
     WireFrameCodec,
     generate_valid_png_frame,
+    parse_discovery_response,
+)
+from os_monitor import (
+    BlacklistProcessMonitor,
+    SystemMetricsCollector,
+    capture_screen_png,
+    execute_kill_process,
+    execute_lock_screen,
+    execute_popup_message,
+    is_protected_process,
 )
 
 
@@ -94,6 +105,68 @@ class TestAgentCore(unittest.TestCase):
         png = generate_valid_png_frame(160, 90, alert_active=True)
         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertGreater(len(png), 100)
+
+    def test_real_system_metrics_collector_ranges(self) -> None:
+        collector = SystemMetricsCollector()
+        metrics, procs = collector.collect()
+        self.assertGreaterEqual(float(metrics["cpuPercent"]), 0.0)
+        self.assertLessEqual(float(metrics["cpuPercent"]), 100.0)
+        self.assertGreater(float(metrics["ramPercent"]), 0.0)
+        self.assertLessEqual(float(metrics["ramPercent"]), 100.0)
+        self.assertGreater(float(metrics["diskPercent"]), 0.0)
+        self.assertLessEqual(float(metrics["diskPercent"]), 100.0)
+        self.assertGreater(int(metrics["processCount"]), 5)
+        self.assertEqual(len(procs), int(metrics["processCount"]))
+
+    def test_blacklist_process_monitor_dedup_and_retrigger(self) -> None:
+        monitor = BlacklistProcessMonitor()
+        blacklist = ["wireshark", "cheatengine.exe"]
+
+        # First scan detects wireshark.exe once
+        alerts1 = monitor.scan([(101, "notepad.exe"), (202, "Wireshark.exe")], blacklist)
+        self.assertEqual(alerts1, [("Wireshark.exe", 202)])
+
+        # Second scan while still running does NOT spam duplicate alerts
+        alerts2 = monitor.scan([(101, "notepad.exe"), (202, "Wireshark.exe")], blacklist)
+        self.assertEqual(alerts2, [])
+
+        # Process closes, then reopens -> triggers fresh alert
+        self.assertEqual(monitor.scan([(101, "notepad.exe")], blacklist), [])
+        alerts3 = monitor.scan([(101, "notepad.exe"), (303, "wireshark.exe")], blacklist)
+        self.assertEqual(alerts3, [("wireshark.exe", 303)])
+
+    def test_protected_process_guard_blocks_system_and_self(self) -> None:
+        self.assertTrue(is_protected_process("explorer.exe", 9999))
+        self.assertTrue(is_protected_process("csrss.exe", 500))
+        self.assertTrue(is_protected_process("python.exe", os.getpid()))
+        self.assertFalse(is_protected_process("notepad.exe", 99999))
+
+        ok, msg = execute_kill_process("explorer.exe", sandbox=False)
+        self.assertFalse(ok)
+        self.assertIn("protected", msg.lower())
+
+    def test_parse_discovery_response_valid_and_invalid(self) -> None:
+        self.assertEqual(parse_discovery_response(b"LABGUARDIAN_HERE|9000|9001"), (9000, 9001))
+        self.assertIsNone(parse_discovery_response(b"OTHER|9000|9001"))
+        self.assertIsNone(parse_discovery_response(b"LABGUARDIAN_HERE|99999|9001"))
+        self.assertIsNone(parse_discovery_response(b"corrupt"))
+
+    def test_capture_screen_and_sandbox_commands(self) -> None:
+        real_png = capture_screen_png(max_width=480, max_height=270, sandbox=False)
+        self.assertTrue(real_png.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertLess(len(real_png), 4 * 1024 * 1024)
+
+        ok_k, msg_k = execute_kill_process("wireshark.exe", sandbox=True)
+        self.assertTrue(ok_k)
+        self.assertIn("sandbox", msg_k.lower())
+
+        ok_l, msg_l = execute_lock_screen(sandbox=True)
+        self.assertTrue(ok_l)
+        self.assertIn("sandbox", msg_l.lower())
+
+        ok_p, msg_p = execute_popup_message("Test", "Xin chao", sandbox=True)
+        self.assertTrue(ok_p)
+        self.assertIn("sandbox", msg_p.lower())
 
 
 if __name__ == "__main__":

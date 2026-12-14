@@ -9,4 +9,5 @@ __pycache__/
 received_files/
 agent_runtime/
 *.log
+*.docx
 .env

@@ -46,11 +46,25 @@ public sealed class LabGuardianServer : IAsyncDisposable
         public SemaphoreSlim WriteLock { get; } = new(1, 1);
     }
 
-    public LabGuardianServer(int tcpPort = 9000, int udpPort = 9001, string sharedSecret = "HUIT-LTM-2026-SECRET-KEY")
+    public const string DefaultSharedSecret = "HUIT-LTM-2026-SECRET-KEY";
+
+    public LabGuardianServer(int tcpPort = 9000, int udpPort = 9001, string? sharedSecret = null)
     {
         _tcpPort = tcpPort;
         _udpPort = udpPort;
-        _sharedSecret = sharedSecret;
+        _sharedSecret = string.IsNullOrWhiteSpace(sharedSecret)
+            ? (Environment.GetEnvironmentVariable("LABGUARDIAN_SECRET") ?? DefaultSharedSecret)
+            : sharedSecret;
+    }
+
+    public static string SafeShortHash(string? hex, int prefixLength = 12)
+    {
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return "N/A";
+        }
+        string trimmed = hex.Trim();
+        return trimmed.Length <= prefixLength ? trimmed : trimmed[..prefixLength];
     }
 
     public ChannelReader<ServerEvent> Events => _eventChannel.Reader;
@@ -187,8 +201,10 @@ public sealed class LabGuardianServer : IAsyncDisposable
                     switch (frame.Value.Type)
                     {
                         case PacketType.Heartbeat:
+                            state.LastHeartbeatUtc = DateTime.UtcNow;
                             var pong = WireFrameCodec.EncodeFrame(PacketType.Heartbeat, "PONG"u8);
                             await SendFrameSafeAsync(conn, pong, ct).ConfigureAwait(false);
+                            PublishEvent("HEARTBEAT_OK", authenticatedAgentId, "TCP Heartbeat PING -> PONG");
                             break;
 
                         case PacketType.SecurityAlert:
@@ -213,10 +229,11 @@ public sealed class LabGuardianServer : IAsyncDisposable
 
                         case PacketType.FileTransferEnd:
                             var fileRes = WireFrameCodec.DeserializeJson<FileTransferResultPayload>(frame.Value.Payload);
+                            string shortHash = SafeShortHash(fileRes.ComputedSha256Hex);
                             PublishEvent(
                                 "FILE_VERIFIED",
                                 authenticatedAgentId,
-                                $"File Transfer {fileRes.TransferId}: {(fileRes.Verified ? "SHA-256 MATCH" : "HASH MISMATCH")} ({fileRes.ComputedSha256Hex[..12]}...)",
+                                $"File Transfer {fileRes.TransferId}: {(fileRes.Verified ? "SHA-256 MATCH" : "HASH MISMATCH")} ({shortHash}...)",
                                 fileResult: fileRes
                             );
                             break;
@@ -379,7 +396,7 @@ public sealed class LabGuardianServer : IAsyncDisposable
             }
 
             sentAgents++;
-            PublishEvent("FILE_SENT", agentId, $"Sent '{fileName}' ({fileBytes.Length:N0} bytes, {totalChunks} chunks, SHA256={sha256Hex[..12]}...)");
+            PublishEvent("FILE_SENT", agentId, $"Sent '{fileName}' ({fileBytes.Length:N0} bytes, {totalChunks} chunks, SHA256={SafeShortHash(sha256Hex)}...)");
         }
 
         return sentAgents;

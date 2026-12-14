@@ -232,3 +232,54 @@ def generate_valid_png_frame(width: int = 320, height: int = 180, alert_active: 
         + make_chunk(b"IDAT", idat)
         + make_chunk(b"IEND", b"")
     )
+
+
+def parse_discovery_response(raw: bytes) -> Optional[Tuple[int, int]]:
+    """Parses server reply 'LABGUARDIAN_HERE|<tcp_port>|<udp_port>'."""
+    try:
+        text = raw.decode("utf-8", errors="strict").strip()
+    except UnicodeDecodeError:
+        return None
+    parts = text.split("|")
+    if len(parts) != 3 or parts[0] != "LABGUARDIAN_HERE":
+        return None
+    try:
+        tcp_port = int(parts[1])
+        udp_port = int(parts[2])
+    except ValueError:
+        return None
+    if not (1 <= tcp_port <= 65535 and 1 <= udp_port <= 65535):
+        return None
+    return (tcp_port, udp_port)
+
+
+def discover_server_lan(udp_port: int = 9001, timeout: float = 2.0) -> Optional[Tuple[str, int, int]]:
+    """Broadcasts 'LABGUARDIAN_DISCOVER' over UDP to auto-locate the .NET 9 server on LAN/localhost."""
+    probe = b"LABGUARDIAN_DISCOVER"
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.settimeout(timeout)
+        sock.bind(("", 0))
+        for target_ip in ("255.255.255.255", "127.0.0.1"):
+            try:
+                sock.sendto(probe, (target_ip, udp_port))
+            except OSError:
+                continue
+
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            remaining = max(0.05, deadline - time.monotonic())
+            sock.settimeout(remaining)
+            try:
+                data, addr = sock.recvfrom(512)
+            except socket.timeout:
+                break
+            parsed = parse_discovery_response(data)
+            if parsed is not None:
+                tcp_p, udp_p = parsed
+                return (addr[0], tcp_p, udp_p)
+        return None
+    finally:
+        sock.close()
+
