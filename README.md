@@ -1,8 +1,5 @@
-# 🛡️ LabGuardian — Hệ Thống Quản Lý & Giám Sát Phòng Tin Học Qua Socket Kép (.NET 9 + Python 3.14)
-
-> **Học phần:** Lập Trình Mạng (`0101101965` — Giảng viên: ThS. Trần Vũ Đại — Trường ĐH Công Thương TP.HCM — HUIT)  
-> **Nhóm thực hiện (Nhóm 7):** Ngô Thanh Nhân (`2001230595`), Nguyễn Cao Long Thiên (`2033240321`), Nguyễn Xuân Minh Nhật (`2033240238`), Phan Minh Nhật (`2033240239`).  
-> **Kiến trúc:** Đa ngôn ngữ — **C# / .NET 9 (`LabGuardian.Core` + `Windows Forms`)** kết hợp **Python 3.14 Agent thuần thư viện chuẩn (0 thư viện ngoài)**.
+# 🛡️ LabGuardian — Hệ Thống Quản Lý & Giám Sát Phòng Tin Học Qua Socket Kép (.NET 9 + Python 3.14)  
+> **Kiến trúc:** Đa ngôn ngữ — **C# / .NET 9 (`LabGuardian.Core` + `Windows Forms`)** kết hợp **Python 3.14 Agent**.
 
 ---
 
