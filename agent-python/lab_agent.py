@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""
-LabGuardian CLI Workstation Agent (Pure Python 3.14 Standard Library)
-Connects to .NET 9 LabGuardian Server via:
-- TCP Port 9000 (HMAC-SHA256 Auth, Heartbeat, FIM & Process Alerts, Remote Commands, Chunked File Transfer, Screen Capture)
-- UDP Port 9001 (LAN Auto-Discovery Broadcast + 1s Real-time OS Telemetry Stream with Sequence Numbers)
-"""
+"""Chuong trinh may tram ket noi may chu LabGuardian."""
 
 from __future__ import annotations
 
@@ -131,7 +126,7 @@ class LabGuardianAgent:
                 raw_udp = json.dumps(datagram, separators=(",", ":")).encode("utf-8")
                 udp_sock.sendto(raw_udp, (self.server_host, self.udp_port))
 
-                # Scan real running processes against active blacklist policy
+                # Quet cac tien trinh dang chay voi danh sach cam
                 with self._policy_lock:
                     policy_snapshot = list(self.blacklisted_processes)
                 for exe_name, pid in self.process_monitor.scan(running_procs, policy_snapshot):
@@ -142,7 +137,7 @@ class LabGuardianAgent:
                         f"Detected forbidden process '{exe_name}' running (PID={pid})",
                     )
 
-                # Check File Integrity Monitoring (FIM)
+                # Quet thu muc bai thi de phat hien thay doi
                 for alert_type, rel_path, digest in self.fim_watcher.detect_changes():
                     self.send_security_alert(
                         tcp_sock,
@@ -152,7 +147,7 @@ class LabGuardianAgent:
                         digest,
                     )
 
-                # Periodic TCP Heartbeat (0x03)
+                # Gui goi Heartbeat dinh ky de giu ket noi TCP
                 now_mono = time.monotonic()
                 if (now_mono - last_hb) >= self.heartbeat_interval:
                     hb_frame = WireFrameCodec.encode_frame(PacketType.HEARTBEAT, b"PING")

@@ -22,7 +22,7 @@ public sealed record ServerEvent(
 public sealed class LabGuardianServer : IAsyncDisposable
 {
     private const int SioUdpConnReset = -1744830452;
-    public const int DefaultChunkSize = 64 * 1024; // 64 KB chunks
+    public const int DefaultChunkSize = 64 * 1024; // Kich thuoc moi manh tep khi cat la 64 KB
 
     private readonly int _tcpPort;
     private readonly int _udpPort;
@@ -99,7 +99,7 @@ public sealed class LabGuardianServer : IAsyncDisposable
             }
             catch
             {
-                // Ignore on platforms not supporting SIO_UDP_CONNRESET
+                // Bo qua neu he dieu hanh khong ho tro co nay
             }
         }
         _udpSocket.Bind(new IPEndPoint(IPAddress.Any, _udpPort));
@@ -142,7 +142,7 @@ public sealed class LabGuardianServer : IAsyncDisposable
             {
                 NetworkStream stream = client.GetStream();
 
-                // First frame MUST be HelloAuth
+                // Khung dau tien gui len bat buoc la goi HelloAuth
                 var firstFrame = await WireFrameCodec.ReadFrameAsync(stream, ct).ConfigureAwait(false);
                 if (firstFrame is null || firstFrame.Value.Type != PacketType.HelloAuth)
                 {
@@ -252,7 +252,7 @@ public sealed class LabGuardianServer : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            // Normal shutdown
+            // Dong vong lap khi may chu dung hoat dong
         }
         catch (Exception ex)
         {
@@ -289,7 +289,7 @@ public sealed class LabGuardianServer : IAsyncDisposable
 
                 ReadOnlySpan<byte> payloadSpan = buffer.AsSpan(0, result.ReceivedBytes);
 
-                // Support LAN Discovery Broadcast ping: "LABGUARDIAN_DISCOVER"
+                // Phan hoi goi tim may chu trong mang LAN
                 if (payloadSpan.StartsWith("LABGUARDIAN_DISCOVER"u8))
                 {
                     byte[] reply = Encoding.UTF8.GetBytes($"LABGUARDIAN_HERE|{_tcpPort}|{_udpPort}");

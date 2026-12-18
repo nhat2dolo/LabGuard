@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""
-LabGuardian Real OS Telemetry, Screen Capture & Safe Command Execution
-Zero external dependencies — 100% Python 3.14 Standard Library:
-- Windows: Win32 ctypes (GetSystemTimes, GlobalMemoryStatusEx, CreateToolhelp32Snapshot,
-  GDI StretchBlt/GetDIBits, OpenProcess/TerminateProcess, LockWorkStation, MessageBoxW)
-- Linux: /proc/stat, /proc/meminfo, /proc/<pid>/comm, os.kill, shutil.disk_usage
-"""
+"""Doc thong so may, chup man hinh va chay lenh OS."""
 
 from __future__ import annotations
 
@@ -26,7 +20,7 @@ from agent_core import generate_valid_png_frame
 
 IS_WINDOWS = platform.system() == "Windows"
 
-# Critical OS processes that must never be terminated remotely
+# Danh sach tien trinh he thong khong duoc phep dung
 PROTECTED_PROCESSES: Set[str] = {
     "system",
     "registry",
@@ -167,7 +161,7 @@ if IS_WINDOWS:
 
 
 def list_running_processes() -> List[Tuple[int, str]]:
-    """Returns list of (pid, process_name) using zero external libraries."""
+    """Lay danh sach PID va ten cac tien trinh dang chay."""
     if IS_WINDOWS:
         TH32CS_SNAPPROCESS = 0x00000002
         INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
@@ -186,7 +180,7 @@ def list_running_processes() -> List[Tuple[int, str]]:
             _kernel32.CloseHandle(snapshot)
         return results
 
-    # Linux /proc fallback
+    # Doc danh sach tien trinh tu thu muc /proc tren Linux
     results = []
     proc_root = Path("/proc")
     if proc_root.exists():
@@ -202,7 +196,7 @@ def list_running_processes() -> List[Tuple[int, str]]:
 
 
 class SystemMetricsCollector:
-    """Collects real CPU%, RAM%, Disk%, and process count using pure stdlib."""
+    """Thu thap thong so CPU, RAM, o dia va tien trinh."""
 
     def __init__(self, disk_path: Optional[str] = None) -> None:
         if disk_path:
@@ -218,7 +212,7 @@ class SystemMetricsCollector:
 
     @staticmethod
     def _read_cpu_raw() -> Tuple[int, int]:
-        """Returns (idle_ticks, total_ticks)."""
+        """Doc tong thoi gian CPU va thoi gian nhan roi."""
         if IS_WINDOWS:
             idle = _FILETIME()
             kernel = _FILETIME()
@@ -227,7 +221,7 @@ class SystemMetricsCollector:
                 return (0, 0)
             to_int = lambda ft: (ft.dwHighDateTime << 32) | ft.dwLowDateTime
             idle_val = to_int(idle)
-            # On Windows, kernel time includes idle time
+            # Tren Windows thoi gian kernel da bao gom nhan roi
             total_val = to_int(kernel) + to_int(user)
             return (idle_val, total_val)
 
@@ -300,7 +294,7 @@ class SystemMetricsCollector:
 
 
 class BlacklistProcessMonitor:
-    """Stateful monitor that flags newly appeared blacklisted processes without alert spam."""
+    """Quet tien trinh cam va tranh gui canh bao trung lap."""
 
     def __init__(self) -> None:
         self._active_violations: Set[str] = set()
@@ -333,11 +327,11 @@ class BlacklistProcessMonitor:
 
 
 def _encode_rgb_png(width: int, height: int, rgb_bytes: bytes) -> bytes:
-    """Encodes a packed 24-bit RGB buffer into a valid PNG using stdlib zlib + struct."""
+    """Nen mang diem anh RGB thanh du lieu anh PNG."""
     row_stride = width * 3
     raw_scanlines = bytearray()
     for y in range(height):
-        raw_scanlines.append(0)  # Filter type 0 (None)
+        raw_scanlines.append(0)  # Bo loc dong anh PNG mac dinh bang khong
         start = y * row_stride
         raw_scanlines.extend(rgb_bytes[start : start + row_stride])
 
@@ -361,7 +355,7 @@ def capture_screen_png(
     sandbox: bool = False,
     alert_active: bool = False,
 ) -> bytes:
-    """Captures the real desktop screen as PNG via Win32 GDI StretchBlt (or fallback in sandbox/Linux)."""
+    """Chup man hinh that bang Win32 GDI va nen PNG."""
     if sandbox or not IS_WINDOWS:
         return generate_valid_png_frame(320, 180, alert_active=alert_active)
 
@@ -405,7 +399,7 @@ def capture_screen_png(
             if not ok_blt:
                 return generate_valid_png_frame(320, 180, alert_active=alert_active)
 
-            # 24-bit DIB rows are 4-byte aligned
+            # Can le moi dong anh 24 bit theo boi 4 byte
             padded_stride = ((dst_w * 3 + 3) // 4) * 4
             buf_size = padded_stride * dst_h
             buf = (ctypes.c_ubyte * buf_size)()
@@ -413,13 +407,13 @@ def capture_screen_png(
             bmi = _BITMAPINFO()
             bmi.bmiHeader.biSize = ctypes.sizeof(_BITMAPINFOHEADER)
             bmi.bmiHeader.biWidth = dst_w
-            bmi.bmiHeader.biHeight = -dst_h  # Top-down DIB
+            bmi.bmiHeader.biHeight = -dst_h  # Chieu cao am de doc anh tu tren xuong
             bmi.bmiHeader.biPlanes = 1
             bmi.bmiHeader.biBitCount = 24
-            bmi.bmiHeader.biCompression = 0  # BI_RGB
+            bmi.bmiHeader.biCompression = 0  # Dinh dang diem anh khong nen BI_RGB cua Windows
 
             DIB_RGB_COLORS = 0
-            lines = _gdi32.GetDIBits(hdc_mem, hbmp, 0, dst_h, ctypes.byref(bmi) if False else buf, ctypes.byref(bmi), DIB_RGB_COLORS)
+            lines = _gdi32.GetDIBits(hdc_mem, hbmp, 0, dst_h, buf, ctypes.byref(bmi), DIB_RGB_COLORS)
             if lines != dst_h:
                 return generate_valid_png_frame(320, 180, alert_active=alert_active)
 
@@ -430,7 +424,7 @@ def capture_screen_png(
                 src_off = y * padded_stride
                 dst_off = y * row_bytes
                 row_slice = raw_bgr[src_off : src_off + row_bytes]
-                # Swap B and R channels at C speed via slice assignment
+                # Hoan doi kenh mau BGR sang RGB cho anh PNG
                 rgb[dst_off : dst_off + row_bytes : 3] = row_slice[2::3]
                 rgb[dst_off + 1 : dst_off + row_bytes : 3] = row_slice[1::3]
                 rgb[dst_off + 2 : dst_off + row_bytes : 3] = row_slice[0::3]

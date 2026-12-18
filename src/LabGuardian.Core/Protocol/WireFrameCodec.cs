@@ -7,7 +7,7 @@ namespace LabGuardian.Core.Protocol;
 public static class WireFrameCodec
 {
     public const int HeaderSize = 5;
-    public const int MaxPayloadBytes = 4 * 1024 * 1024; // 4 MB OOM DoS guard
+    public const int MaxPayloadBytes = 4 * 1024 * 1024; // Gioi han kich thuoc toi da 4 MB moi khung
 
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -80,7 +80,7 @@ public static class WireFrameCodec
             {
                 if (totalHeaderRead == 0)
                 {
-                    return null; // Clean EOF
+                    return null; // Client da dong ket noi mot cach binh thuong
                 }
                 throw new EndOfStreamException("Stream closed mid-header.");
             }

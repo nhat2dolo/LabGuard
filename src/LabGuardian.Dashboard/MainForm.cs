@@ -28,60 +28,74 @@ public sealed class MainForm : Form
     {
         _server = new LabGuardianServer(tcpPort: tcpPort, udpPort: udpPort);
 
-        Text = $"LabGuardian — Quản Lý & Giám Sát Phòng Tin Học (.NET 9 | TCP:{tcpPort} / UDP:{udpPort})";
+        Text = "LabGuardian - Quản lý phòng học";
         Size = new Size(1380, 840);
         MinimumSize = new Size(1220, 760);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(18, 22, 31);
-        ForeColor = Color.FromArgb(230, 236, 245);
+        BackColor = Color.FromArgb(244, 246, 249);
+        ForeColor = Color.FromArgb(30, 41, 59);
         Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
 
-        InitializeLayout(tcpPort, udpPort);
+        InitializeLayout();
 
         Load += OnMainFormLoad;
         FormClosing += OnMainFormClosing;
     }
 
-    private void InitializeLayout(int tcpPort, int udpPort)
+    private void InitializeLayout()
     {
-        // 1. Top Header & KPI Bar
+        var borderColor = Color.FromArgb(218, 224, 232);
+        var primaryBlue = Color.FromArgb(37, 99, 235);
+        var dangerRed = Color.FromArgb(220, 38, 38);
+        var neutralBg = Color.FromArgb(241, 245, 249);
+        var darkText = Color.FromArgb(30, 41, 59);
+
+        // 1. Thanh tieu de va thong ke phong hoc
         var topPanel = new Panel
         {
             Dock = DockStyle.Top,
             Height = 82,
-            BackColor = Color.FromArgb(26, 32, 44),
+            BackColor = Color.White,
             Padding = new Padding(14, 10, 14, 10)
+        };
+
+        var topDivider = new Panel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 1,
+            BackColor = borderColor
         };
 
         var titleLabel = new Label
         {
-            Text = $"LABGUARDIAN — MÁY CHỦ QUẢN LÝ PHÒNG TIN HỌC (TCP:{tcpPort} | UDP:{udpPort})",
+            Text = "LABGUARDIAN - QUẢN LÝ PHÒNG HỌC",
+            UseMnemonic = false,
             Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(88, 166, 255),
+            ForeColor = Color.FromArgb(29, 78, 216),
             AutoSize = true,
             Location = new Point(14, 10)
         };
 
         _lblClock.Text = $"Giờ hệ thống: {DateTime.Now:HH:mm:ss}";
-        _lblClock.ForeColor = Color.FromArgb(156, 163, 175);
+        _lblClock.ForeColor = Color.FromArgb(100, 116, 139);
         _lblClock.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
         _lblClock.AutoSize = true;
-        _lblClock.Location = new Point(1165, 12);
+        _lblClock.Location = new Point(1170, 12);
 
         _lblOnline.Text = "Máy trực tuyến: 0";
-        _lblOnline.ForeColor = Color.FromArgb(63, 185, 80);
+        _lblOnline.ForeColor = Color.FromArgb(21, 128, 61);
         _lblOnline.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         _lblOnline.AutoSize = true;
         _lblOnline.Location = new Point(14, 46);
 
         _lblAlerts.Text = "Cảnh báo: 0";
-        _lblAlerts.ForeColor = Color.FromArgb(248, 81, 73);
+        _lblAlerts.ForeColor = Color.FromArgb(185, 28, 28);
         _lblAlerts.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         _lblAlerts.AutoSize = true;
         _lblAlerts.Location = new Point(185, 46);
 
         _lblLoss.Text = "Mất gói UDP TB: 0.00%";
-        _lblLoss.ForeColor = Color.FromArgb(210, 153, 34);
+        _lblLoss.ForeColor = Color.FromArgb(161, 98, 7);
         _lblLoss.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
         _lblLoss.AutoSize = true;
         _lblLoss.Location = new Point(320, 46);
@@ -89,130 +103,146 @@ public sealed class MainForm : Form
         var lblPolicy = new Label
         {
             Text = "Danh sách tiến trình cấm:",
+            UseMnemonic = false,
             AutoSize = true,
-            ForeColor = Color.FromArgb(201, 209, 217),
+            ForeColor = darkText,
             Location = new Point(545, 46)
         };
 
         _policyBox.Text = "wireshark,ncat,cheatengine,mimikatz";
         _policyBox.Location = new Point(718, 43);
         _policyBox.Size = new Size(415, 26);
-        _policyBox.BackColor = Color.FromArgb(13, 17, 23);
-        _policyBox.ForeColor = Color.White;
+        _policyBox.BackColor = Color.White;
+        _policyBox.ForeColor = darkText;
         _policyBox.BorderStyle = BorderStyle.FixedSingle;
 
-        var btnPushPolicy = CreateActionButton("Cập nhật chính sách", Color.FromArgb(35, 134, 54), new Point(1145, 41), 195, 29);
+        var btnPushPolicy = CreateActionButton("Cập nhật chính sách", primaryBlue, Color.White, new Point(1145, 41), 195, 29);
         btnPushPolicy.Click += async (_, _) =>
         {
             string[] list = _policyBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             int count = await _server.BroadcastPolicyAsync(list);
-            AppendLog("POLICY_PUSH", "ADMIN", $"Đã gửi danh sách cấm ({string.Join(", ", list)}) tới {count} máy trạm.", Color.LightGreen);
+            AppendLog("POLICY_PUSH", "ADMIN", $"Đã gửi danh sách cấm ({string.Join(", ", list)}) tới {count} máy trạm.", Color.FromArgb(29, 78, 216));
         };
 
-        topPanel.Controls.AddRange([titleLabel, _lblClock, _lblOnline, _lblAlerts, _lblLoss, lblPolicy, _policyBox, btnPushPolicy]);
+        topPanel.Controls.AddRange([titleLabel, _lblClock, _lblOnline, _lblAlerts, _lblLoss, lblPolicy, _policyBox, btnPushPolicy, topDivider]);
 
-        // 2. Bottom Event Stream Panel
+        // 2. Khung hien thi nhat ky su kien
         var bottomPanel = new Panel
         {
             Dock = DockStyle.Bottom,
             Height = 205,
-            BackColor = Color.FromArgb(13, 17, 23),
+            BackColor = Color.White,
             Padding = new Padding(12, 8, 12, 10)
+        };
+
+        var bottomDivider = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 1,
+            BackColor = borderColor
         };
 
         var logHeader = new Label
         {
-            Text = "NHẬT KÝ SỰ KIỆN SOCKET, GIÁM SÁT THƯ MỤC & CẢNH BÁO (System.Threading.Channels)",
+            Text = "NHẬT KÝ SỰ KIỆN & CẢNH BÁO",
             UseMnemonic = false,
             Dock = DockStyle.Top,
             Height = 24,
             Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(139, 148, 158)
+            ForeColor = Color.FromArgb(71, 85, 105)
         };
 
         _logBox.Dock = DockStyle.Fill;
-        _logBox.BackColor = Color.FromArgb(13, 17, 23);
-        _logBox.ForeColor = Color.FromArgb(201, 209, 217);
+        _logBox.BackColor = Color.FromArgb(248, 250, 252);
+        _logBox.ForeColor = darkText;
         _logBox.Font = new Font("Consolas", 9.25F);
         _logBox.ReadOnly = true;
-        _logBox.BorderStyle = BorderStyle.None;
+        _logBox.BorderStyle = BorderStyle.FixedSingle;
 
         bottomPanel.Controls.Add(_logBox);
         bottomPanel.Controls.Add(logHeader);
+        bottomPanel.Controls.Add(bottomDivider);
 
-        // 3. Right Control & Live Screen Panel
+        // 3. Cot xem man hinh va nut dieu khien
         var rightPanel = new Panel
         {
             Dock = DockStyle.Right,
             Width = 412,
-            BackColor = Color.FromArgb(22, 27, 34),
+            BackColor = Color.White,
             Padding = new Padding(14)
+        };
+
+        var rightDivider = new Panel
+        {
+            Dock = DockStyle.Left,
+            Width = 1,
+            BackColor = borderColor
         };
 
         _lblScreenCaption.Text = "XEM MÀN HÌNH & ĐIỀU KHIỂN MÁY TRẠM";
         _lblScreenCaption.UseMnemonic = false;
         _lblScreenCaption.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-        _lblScreenCaption.ForeColor = Color.FromArgb(88, 166, 255);
+        _lblScreenCaption.ForeColor = Color.FromArgb(29, 78, 216);
         _lblScreenCaption.AutoSize = true;
-        _lblScreenCaption.Location = new Point(14, 8);
+        _lblScreenCaption.Location = new Point(15, 8);
 
-        _screenBox.Location = new Point(14, 30);
-        _screenBox.Size = new Size(384, 198);
-        _screenBox.BackColor = Color.FromArgb(10, 12, 16);
+        _screenBox.Location = new Point(15, 30);
+        _screenBox.Size = new Size(382, 198);
+        _screenBox.BackColor = Color.FromArgb(241, 245, 249);
         _screenBox.BorderStyle = BorderStyle.FixedSingle;
         _screenBox.SizeMode = PictureBoxSizeMode.Zoom;
 
-        var btnCapture = CreateActionButton("Chụp màn hình máy chọn (TCP 0x0A)", Color.FromArgb(31, 111, 235), new Point(14, 236), 384, 31);
+        var btnCapture = CreateActionButton("CHỤP MÀN HÌNH MÁY CHỌN", primaryBlue, Color.White, new Point(15, 236), 382, 31);
         btnCapture.Click += async (_, _) => await SendToSelectedAsync("CAPTURE_SCREEN", "", "Yêu cầu chụp màn hình trực tiếp");
 
         var lblKill = new Label
         {
-            Text = "Tiến trình cần dừng (KILL_PROC):",
+            Text = "Tiến trình cần dừng:",
             UseMnemonic = false,
-            ForeColor = Color.FromArgb(201, 209, 217),
+            ForeColor = darkText,
             AutoSize = true,
-            Location = new Point(14, 274)
+            Location = new Point(15, 274)
         };
 
         _killTargetBox.Text = "notepad.exe";
-        _killTargetBox.Location = new Point(14, 294);
+        _killTargetBox.Location = new Point(15, 294);
         _killTargetBox.Size = new Size(216, 26);
-        _killTargetBox.BackColor = Color.FromArgb(13, 17, 23);
-        _killTargetBox.ForeColor = Color.White;
+        _killTargetBox.BackColor = Color.White;
+        _killTargetBox.ForeColor = darkText;
         _killTargetBox.BorderStyle = BorderStyle.FixedSingle;
 
-        var btnKillProc = CreateActionButton("Dừng tiến trình", Color.FromArgb(218, 54, 51), new Point(238, 292), 160, 29);
+        var btnKillProc = CreateActionButton("Dừng tiến trình", dangerRed, Color.White, new Point(239, 292), 158, 29);
         btnKillProc.Click += async (_, _) =>
         {
             string target = _killTargetBox.Text.Trim();
             if (string.IsNullOrEmpty(target))
             {
-                MessageBox.Show(this, "Vui lòng nhập tên tiến trình cần dừng (ví dụ: notepad.exe).", "LabGuardian", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Vui lòng nhập tên tiến trình cần dừng.", "LabGuardian", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             await SendToSelectedAsync("KILL_PROC", target, $"Dừng tiến trình {target}");
         };
 
-        var btnLock = CreateActionButton("Khóa màn hình máy chọn (LOCK_SCREEN)", Color.FromArgb(158, 106, 3), new Point(14, 328), 384, 31);
+        var btnLock = CreateActionButton("KHÓA MÀN HÌNH MÁY CHỌN", neutralBg, darkText, new Point(15, 328), 382, 31, borderColor);
         btnLock.Click += async (_, _) => await SendToSelectedAsync("LOCK_SCREEN", "", "Khóa màn hình theo lệnh giảng viên");
 
         var lblMsg = new Label
         {
-            Text = "Nội dung thông báo gửi máy trạm (POPUP_MSG):",
+            Text = "Nội dung thông báo gửi máy trạm:",
             UseMnemonic = false,
-            ForeColor = Color.FromArgb(201, 209, 217),
+            ForeColor = darkText,
             AutoSize = true,
-            Location = new Point(14, 366)
+            Location = new Point(15, 366)
         };
 
         _popupMsgBox.Text = "Cảnh báo: Không mở phần mềm ngoài phạm vi bài thi!";
-        _popupMsgBox.Location = new Point(14, 386);
-        _popupMsgBox.Size = new Size(384, 26);
-        _popupMsgBox.BackColor = Color.FromArgb(13, 17, 23);
-        _popupMsgBox.ForeColor = Color.White;
+        _popupMsgBox.Location = new Point(15, 386);
+        _popupMsgBox.Size = new Size(382, 26);
+        _popupMsgBox.BackColor = Color.White;
+        _popupMsgBox.ForeColor = darkText;
         _popupMsgBox.BorderStyle = BorderStyle.FixedSingle;
 
-        var btnMsgSelected = CreateActionButton("Gửi máy chọn", Color.FromArgb(110, 64, 201), new Point(14, 418), 186, 30);
+        var btnMsgSelected = CreateActionButton("Gửi máy chọn", neutralBg, darkText, new Point(15, 418), 185, 30, borderColor);
         btnMsgSelected.Click += async (_, _) =>
         {
             string msg = _popupMsgBox.Text.Trim();
@@ -222,30 +252,30 @@ public sealed class MainForm : Form
             }
         };
 
-        var btnMsgAll = CreateActionButton("Phát toàn phòng", Color.FromArgb(137, 87, 229), new Point(212, 418), 186, 30);
+        var btnMsgAll = CreateActionButton("Phát toàn phòng", neutralBg, darkText, new Point(212, 418), 185, 30, borderColor);
         btnMsgAll.Click += async (_, _) =>
         {
             string msg = _popupMsgBox.Text.Trim();
             if (string.IsNullOrEmpty(msg)) return;
             foreach (var id in _server.Endpoints.Keys)
             {
-                await _server.SendCommandAsync(id, "POPUP_MSG", "Thông báo phòng máy", msg);
+                await _server.SendCommandAsync(id, "POPUP_MSG", "Thông báo phòng học", msg);
             }
         };
 
-        var btnSendFile = CreateActionButton("Phát tệp đề bài (64 KB Chunks + SHA-256)", Color.FromArgb(35, 134, 54), new Point(14, 456), 384, 32);
+        var btnSendFile = CreateActionButton("Phát tệp đề bài", primaryBlue, Color.White, new Point(15, 456), 382, 32);
         btnSendFile.Click += async (_, _) =>
         {
             using var ofd = new OpenFileDialog
             {
-                Title = "Chọn tệp đề bài hoặc tài liệu cần phát cho toàn phòng máy"
+                Title = "Chọn tệp đề bài hoặc tài liệu cần phát cho toàn phòng học"
             };
             if (ofd.ShowDialog(this) == DialogResult.OK)
             {
                 byte[] bytes = await File.ReadAllBytesAsync(ofd.FileName);
                 string fileName = Path.GetFileName(ofd.FileName);
                 int count = await _server.BroadcastFileAsync(fileName, bytes);
-                AppendLog("FILE_BROADCAST", "ADMIN", $"Đã phát tệp '{fileName}' ({bytes.Length:N0} byte) tới {count} máy trạm.", Color.Cyan);
+                AppendLog("FILE_BROADCAST", "ADMIN", $"Đã phát tệp '{fileName}' ({bytes.Length:N0} byte) tới {count} máy trạm.", Color.FromArgb(29, 78, 216));
             }
         };
 
@@ -253,19 +283,21 @@ public sealed class MainForm : Form
             _lblScreenCaption, _screenBox, btnCapture,
             lblKill, _killTargetBox, btnKillProc,
             btnLock, lblMsg, _popupMsgBox, btnMsgSelected, btnMsgAll,
-            btnSendFile
+            btnSendFile, rightDivider
         ]);
 
-        // 4. Center Endpoint Grid
+        // 4. Bang danh sach cac may tram ket noi
         var centerPanel = new Panel
         {
             Dock = DockStyle.Fill,
+            BackColor = Color.FromArgb(244, 246, 249),
             Padding = new Padding(10)
         };
 
         _grid.Dock = DockStyle.Fill;
-        _grid.BackgroundColor = Color.FromArgb(18, 22, 31);
-        _grid.BorderStyle = BorderStyle.None;
+        _grid.BackgroundColor = Color.White;
+        _grid.GridColor = borderColor;
+        _grid.BorderStyle = BorderStyle.FixedSingle;
         _grid.EnableHeadersVisualStyles = false;
         _grid.AllowUserToAddRows = false;
         _grid.ReadOnly = true;
@@ -275,15 +307,16 @@ public sealed class MainForm : Form
         _grid.RowHeadersVisible = false;
         _grid.RowTemplate.Height = 28;
 
-        _grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(33, 38, 45);
-        _grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+        _grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(238, 242, 246);
+        _grid.ColumnHeadersDefaultCellStyle.ForeColor = darkText;
         _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.0F, FontStyle.Bold);
         _grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
         _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         _grid.ColumnHeadersHeight = 36;
-        _grid.DefaultCellStyle.BackColor = Color.FromArgb(22, 27, 34);
-        _grid.DefaultCellStyle.ForeColor = Color.FromArgb(230, 236, 245);
-        _grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(31, 111, 235);
+        _grid.DefaultCellStyle.BackColor = Color.White;
+        _grid.DefaultCellStyle.ForeColor = darkText;
+        _grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+        _grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(30, 58, 138);
 
         void AddCol(string name, string header, float weight)
         {
@@ -310,19 +343,33 @@ public sealed class MainForm : Form
         Controls.Add(topPanel);
     }
 
-    private static Button CreateActionButton(string text, Color backColor, Point location, int width, int height = 32)
+    private static Button CreateActionButton(
+        string text,
+        Color backColor,
+        Color foreColor,
+        Point location,
+        int width,
+        int height = 32,
+        Color? borderColor = null)
     {
-        return new Button
+        var btn = new Button
         {
             Text = text,
+            UseMnemonic = false,
             BackColor = backColor,
-            ForeColor = Color.White,
+            ForeColor = foreColor,
             FlatStyle = FlatStyle.Flat,
             Location = location,
             Size = new Size(width, height),
             Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold),
             Cursor = Cursors.Hand
         };
+        btn.FlatAppearance.BorderSize = borderColor.HasValue ? 1 : 0;
+        if (borderColor.HasValue)
+        {
+            btn.FlatAppearance.BorderColor = borderColor.Value;
+        }
+        return btn;
     }
 
     private void OnMainFormLoad(object? sender, EventArgs e)
@@ -379,12 +426,12 @@ public sealed class MainForm : Form
             {
                 Color color = ev.EventType switch
                 {
-                    "SECURITY_ALERT" => Color.FromArgb(255, 107, 107),
-                    "FILE_VERIFIED" => Color.FromArgb(86, 211, 100),
-                    "AGENT_ONLINE" => Color.FromArgb(88, 166, 255),
-                    "HEARTBEAT_OK" => Color.FromArgb(126, 231, 135),
-                    "UDP_TELEMETRY" => Color.FromArgb(139, 148, 158),
-                    _ => Color.FromArgb(230, 236, 245)
+                    "SECURITY_ALERT" => Color.FromArgb(185, 28, 28),
+                    "FILE_VERIFIED" => Color.FromArgb(21, 128, 61),
+                    "AGENT_ONLINE" => Color.FromArgb(29, 78, 216),
+                    "HEARTBEAT_OK" => Color.FromArgb(21, 128, 61),
+                    "UDP_TELEMETRY" => Color.FromArgb(100, 116, 139),
+                    _ => Color.FromArgb(30, 41, 59)
                 };
 
                 AppendLog(ev.EventType, ev.AgentId, ev.Summary, color);
@@ -410,7 +457,7 @@ public sealed class MainForm : Form
             var old = _screenBox.Image;
             _screenBox.Image = copy;
             old?.Dispose();
-            _lblScreenCaption.Text = $"MÀN HÌNH TRỰC TIẾP: {agentId} ({img.Width}x{img.Height})";
+            _lblScreenCaption.Text = $"MÀN HÌNH TRỰC TIẾP: {agentId}";
         }
         catch
         {
@@ -465,15 +512,18 @@ public sealed class MainForm : Form
             var targetRow = _grid.Rows[rowIdx];
             if (ep.AlertCount > 0)
             {
-                targetRow.DefaultCellStyle.BackColor = Color.FromArgb(65, 24, 30);
+                targetRow.DefaultCellStyle.BackColor = Color.FromArgb(254, 226, 226);
+                targetRow.DefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27);
             }
             else if (!ep.IsOnline)
             {
-                targetRow.DefaultCellStyle.BackColor = Color.FromArgb(35, 38, 45);
+                targetRow.DefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
+                targetRow.DefaultCellStyle.ForeColor = Color.FromArgb(100, 116, 139);
             }
             else
             {
-                targetRow.DefaultCellStyle.BackColor = Color.FromArgb(22, 27, 34);
+                targetRow.DefaultCellStyle.BackColor = Color.White;
+                targetRow.DefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
             }
         }
 

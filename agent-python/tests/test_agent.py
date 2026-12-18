@@ -49,7 +49,7 @@ class TestAgentCore(unittest.TestCase):
             (watch_path / "exam.txt").write_text("question 1", encoding="utf-8")
             watcher = FimDirectoryWatcher(watch_path)
 
-            # Create + Modify
+            # Thu tao tep moi va sua noi dung tep cu
             (watch_path / "exam.txt").write_text("tampered answer", encoding="utf-8")
             (watch_path / "cheat.py").write_text("import socket", encoding="utf-8")
             changes = watcher.detect_changes()
@@ -57,7 +57,7 @@ class TestAgentCore(unittest.TestCase):
             self.assertIn("FIM_MODIFIED", types)
             self.assertIn("FIM_CREATED", types)
 
-            # Delete
+            # Thu xoa tep va kiem tra canh bao FIM_DELETED
             (watch_path / "cheat.py").unlink()
             changes_del = watcher.detect_changes()
             self.assertEqual(changes_del[0][0], "FIM_DELETED")
@@ -122,15 +122,15 @@ class TestAgentCore(unittest.TestCase):
         monitor = BlacklistProcessMonitor()
         blacklist = ["wireshark", "cheatengine.exe"]
 
-        # First scan detects wireshark.exe once
+        # Lan quet dau phai phat hien tien trinh wireshark
         alerts1 = monitor.scan([(101, "notepad.exe"), (202, "Wireshark.exe")], blacklist)
         self.assertEqual(alerts1, [("Wireshark.exe", 202)])
 
-        # Second scan while still running does NOT spam duplicate alerts
+        # Lan quet hai khong duoc gui canh bao trung lap
         alerts2 = monitor.scan([(101, "notepad.exe"), (202, "Wireshark.exe")], blacklist)
         self.assertEqual(alerts2, [])
 
-        # Process closes, then reopens -> triggers fresh alert
+        # Khi tat roi mo lai phai bao canh bao moi
         self.assertEqual(monitor.scan([(101, "notepad.exe")], blacklist), [])
         alerts3 = monitor.scan([(101, "notepad.exe"), (303, "wireshark.exe")], blacklist)
         self.assertEqual(alerts3, [("wireshark.exe", 303)])

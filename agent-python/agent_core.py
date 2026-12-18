@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""
-LabGuardian Endpoint Agent Core (Python 3.12+ / 3.14 Zero-Dependency Standard Library)
-Implements:
-1. 5-Byte Binary Wire Framing over TCP ([4B Length Big-Endian][1B PacketType][N-Byte Payload])
-2. UDP Telemetry Sender with Sequence Numbers (Topic 05 & 10)
-3. HMAC-SHA256 Zero-Trust Handshake (Topic 01)
-4. File Integrity Monitoring (FIM) with SHA-256 Baseline & Chunked File Receiver (Topic 11)
-5. Live Screen Frame Generator / Streamer (Topic 12)
-"""
+"""Xu ly khung TCP 5 byte, xac thuc va nhan tep."""
 
 from __future__ import annotations
 import base64
@@ -15,14 +7,13 @@ import hashlib
 import hmac
 import json
 import os
-import platform
 import socket
 import struct
 import time
 import zlib
 from enum import IntEnum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 
 class PacketType(IntEnum):
@@ -40,11 +31,11 @@ class PacketType(IntEnum):
 
 
 HEADER_SIZE = 5
-MAX_PAYLOAD_BYTES = 4 * 1024 * 1024  # 4 MB guard
+MAX_PAYLOAD_BYTES = 4 * 1024 * 1024  # Gioi han kich thuoc toi da 4 MB moi khung
 
 
 class WireFrameCodec:
-    """Encodes and decodes 5-byte length-prefixed binary frames matching C# WireFrameCodec."""
+    """Dong goi va doc khung nhi phan 5 byte TCP."""
 
     @staticmethod
     def encode_frame(packet_type: PacketType, payload: bytes) -> bytes:
@@ -92,7 +83,7 @@ class WireFrameCodec:
 
 
 class HmacSecurity:
-    """Computes HMAC-SHA256 authentication tokens and SHA-256 file digests."""
+    """Tinh chu ky HMAC-SHA256 va ma bam tep SHA-256."""
 
     @staticmethod
     def compute_hmac_hex(agent_id: str, timestamp_unix: int, shared_secret: str) -> str:
@@ -106,7 +97,7 @@ class HmacSecurity:
 
 
 class FimDirectoryWatcher:
-    """Monitors a target directory for unauthorized file creation, modification, or deletion using SHA-256."""
+    """Quet thu muc bai thi phat hien tep thay doi."""
 
     def __init__(self, watch_dir: Path) -> None:
         self.watch_dir = watch_dir
@@ -129,7 +120,7 @@ class FimDirectoryWatcher:
         self.baseline = self._scan_hashes()
 
     def detect_changes(self) -> List[Tuple[str, str, str]]:
-        """Returns list of (alert_type, relative_path, sha256_hex)."""
+        """Tra ve danh sach cac tep vua tao, sua hoac xoa."""
         current = self._scan_hashes()
         events: List[Tuple[str, str, str]] = []
 
@@ -148,7 +139,7 @@ class FimDirectoryWatcher:
 
 
 class ChunkedFileReceiver:
-    """Reassembles 64KB chunks sent from .NET 9 Server and verifies final SHA-256."""
+    """Ghep cac manh tep 64 KB va kiem tra SHA-256."""
 
     def __init__(self, output_dir: Path) -> None:
         self.output_dir = output_dir
@@ -202,18 +193,18 @@ class ChunkedFileReceiver:
 
 
 def generate_valid_png_frame(width: int = 320, height: int = 180, alert_active: bool = False) -> bytes:
-    """Generates a valid PNG image in memory using pure Python stdlib (zlib + struct) for PictureBox live view."""
+    """Tao anh PNG mau trong RAM khi chay che do thu."""
     bg_rgb = (180, 35, 45) if alert_active else (24, 92, 168)
     border_rgb = (255, 215, 0) if alert_active else (88, 166, 255)
 
     raw_rows = bytearray()
     for y in range(height):
-        raw_rows.append(0)  # Filter type 0 (None)
+        raw_rows.append(0)  # Bo loc dong anh PNG mac dinh bang khong
         for x in range(width):
             if x < 4 or x >= width - 4 or y < 4 or y >= height - 4 or (y == height // 2 and x % 8 < 4):
                 raw_rows.extend(border_rgb)
             else:
-                # Subtle gradient
+                # Tao mau nen chuyen sac don gian cho anh
                 r = min(255, bg_rgb[0] + (y * 30 // height))
                 g = min(255, bg_rgb[1] + (x * 25 // width))
                 b = bg_rgb[2]
@@ -235,7 +226,7 @@ def generate_valid_png_frame(width: int = 320, height: int = 180, alert_active: 
 
 
 def parse_discovery_response(raw: bytes) -> Optional[Tuple[int, int]]:
-    """Parses server reply 'LABGUARDIAN_HERE|<tcp_port>|<udp_port>'."""
+    """Tach cong TCP va UDP tu phan hoi cua may chu."""
     try:
         text = raw.decode("utf-8", errors="strict").strip()
     except UnicodeDecodeError:
@@ -254,7 +245,7 @@ def parse_discovery_response(raw: bytes) -> Optional[Tuple[int, int]]:
 
 
 def discover_server_lan(udp_port: int = 9001, timeout: float = 2.0) -> Optional[Tuple[str, int, int]]:
-    """Broadcasts 'LABGUARDIAN_DISCOVER' over UDP to auto-locate the .NET 9 server on LAN/localhost."""
+    """Gui goi UDP quang ba de tu tim may chu LAN."""
     probe = b"LABGUARDIAN_DISCOVER"
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:

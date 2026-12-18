@@ -38,7 +38,7 @@ public sealed class SequenceLossTracker
             }
             else if (seqNum < state.HighestSeq)
             {
-                // Out-of-order arrival that was previously counted as lost
+                // Goi den muon sai thu tu duoc giam so mat
                 state.ReceivedCount++;
                 if (state.LostCount > 0)
                 {
@@ -47,7 +47,7 @@ public sealed class SequenceLossTracker
             }
             else
             {
-                // Duplicate sequence number
+                // Goi bi trung so thu tu da nhan truoc do
                 state.ReceivedCount++;
             }
 

@@ -72,7 +72,7 @@ internal static class Program
         var decoded2 = WireFrameCodec.DeserializeJson<HelloAuthPayload>(read2!.Value.Payload);
         Assert(decoded1.AgentId == "PC-01" && decoded2.AgentId == "PC-02", "Decoded payload mismatch");
 
-        byte[] maliciousHeader = [0x01, 0x00, 0x00, 0x00, (byte)PacketType.HelloAuth]; // 16 MB > 4 MB max
+        byte[] maliciousHeader = [0x01, 0x00, 0x00, 0x00, (byte)PacketType.HelloAuth]; // Tao header 16 MB vuot nguong toi da 4 MB
         bool threw = false;
         try
         {
@@ -114,7 +114,7 @@ internal static class Program
 
     private static async Task TestSlice4SafeHashAndDiscoveryAsync()
     {
-        // Regression test for Line 219 SafeShortHash bug
+        // Kiem tra ham rut gon ma bam khi chuoi ngan
         Assert(LabGuardianServer.SafeShortHash(null) == "N/A", "Null hash should return N/A");
         Assert(LabGuardianServer.SafeShortHash("") == "N/A", "Empty hash should return N/A");
         Assert(LabGuardianServer.SafeShortHash("abc123") == "abc123", "Short hash should not throw");
